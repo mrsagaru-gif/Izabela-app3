@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Polski App 3">
+<title>Polski GCSE App 3</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#f5f2ed;--sur:#fff;--s2:#ece8e2;--brd:#d5cfc8;
+  --tx:#1a1714;--t2:#6b615a;--t3:#a09890;
+  --acc:#1a6b3c;--a2:#c1440e;
+  --grn:#1a6b3c;--gbg:#eaf5ee;--gbd:#a8d4bc;
+  --red:#b83020;--rbg:#fdf0ee;--rbd:#f0b0a0;
+  --wrn:#8a5800;--wbg:#fff8e8;--wbd:#f0d070;
+  --r:12px;--rl:16px;--rs:8px;
+  --f:-apple-system,BlinkMacSystemFont,SF Pro Display,Segoe UI,sans-serif;
+  --sbi:env(safe-area-inset-bottom,0px);--sti:env(safe-area-inset-top,44px);
+}
+html,body{height:100%;overflow:hidden;font-family:var(--f);background:var(--bg);color:var(--tx);}
+#app{height:100vh;display:flex;flex-direction:column;max-width:430px;margin:0 auto;background:var(--bg);position:relative;}
+#splash{position:fixed;inset:0;background:linear-gradient(160deg,#1a6b3c,#0d4025);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;padding:32px;text-align:center;transition:opacity .5s;}
+#splash.hide{opacity:0;pointer-events:none;}
+.sp-em{font-size:64px;margin-bottom:16px;animation:bob 1.2s ease infinite alternate;}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-12px)}}
+.sp-name{font-size:28px;font-weight:800;color:#fff;margin-bottom:10px;}
+.sp-msg{font-size:16px;color:rgba(255,255,255,.9);line-height:1.6;margin-bottom:28px;}
+.sp-btn{background:#fff;color:#1a6b3c;border:none;border-radius:14px;padding:15px 36px;font-size:17px;font-weight:800;cursor:pointer;font-family:var(--f);}
+.sp-sub{font-size:11px;color:rgba(255,255,255,.5);margin-top:14px;}
+.hdr{padding:var(--sti) 16px 10px;background:var(--sur);border-bottom:1px solid var(--brd);flex-shrink:0;}
+.hdr-row{display:flex;align-items:center;justify-content:space-between;}
+.hdr-t{font-size:17px;font-weight:700;}.hdr-s{font-size:11px;color:var(--t2);margin-top:1px;}
+.hdr-b{background:var(--acc);color:#fff;font-size:10px;font-weight:700;padding:3px 9px;border-radius:12px;}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px calc(76px + var(--sbi));}
+.bnav{position:absolute;bottom:0;left:0;right:0;background:var(--sur);border-top:1px solid var(--brd);display:flex;padding-bottom:var(--sbi);}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 2px 5px;border:none;background:transparent;cursor:pointer;color:var(--t3);font-family:var(--f);font-size:10px;font-weight:500;gap:2px;}
+.ni.active{color:var(--acc);}.ni-ic{font-size:21px;line-height:1;}
+.screen{display:none;}.screen.active{display:block;}
+.sec-t{font-size:12px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px;}
+.badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:12px;text-transform:uppercase;}
+.bt{background:var(--s2);color:var(--t2);}.bacc{background:var(--gbg);color:var(--grn);}
+.welcome{background:linear-gradient(135deg,#1a6b3c,#0d4025);color:#fff;border-radius:var(--rl);padding:18px;margin-bottom:12px;}
+.wc-top{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.wc-av{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:22px;}
+.wc-n{font-size:20px;font-weight:800;}.wc-s{font-size:12px;opacity:.85;margin-top:2px;}
+.wc-info{background:rgba(255,255,255,.15);border-radius:var(--r);padding:10px 12px;font-size:12px;line-height:1.75;}
+.prog-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.prog-box{background:var(--sur);border:1px solid var(--brd);border-radius:var(--r);padding:10px;text-align:center;}
+.pv{font-size:22px;font-weight:700;color:var(--acc);}.pl{font-size:11px;color:var(--t2);margin-top:2px;}
+.ob-wrap{background:var(--s2);border-radius:4px;height:8px;margin-bottom:4px;}
+.ob{height:100%;border-radius:4px;background:var(--acc);transition:width .6s;}
+.ob-lbl{font-size:12px;color:var(--t2);margin-bottom:14px;}
+.stage-card{background:var(--sur);border:1.5px solid var(--brd);border-radius:var(--rl);padding:14px 16px;margin-bottom:10px;cursor:pointer;position:relative;overflow:hidden;}
+.stage-card:active:not(.locked){background:var(--s2);}
+.stage-card.locked{cursor:default;opacity:.5;}
+.stage-card.done{border-color:var(--gbd);}
+.stage-card.current{border-color:var(--acc);box-shadow:0 0 0 1.5px var(--acc);}
+.sr{display:flex;align-items:center;gap:12px;}
+.sic{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.ic-l{background:var(--s2);}.ic-o{background:var(--wbg);}.ic-d{background:var(--gbg);}
+.si{flex:1;min-width:0;}.sn{font-size:15px;font-weight:700;}
+.sd{font-size:12px;color:var(--t2);margin-top:2px;}
+.ss{font-size:11px;font-weight:600;margin-top:4px;}
+.s-lock{color:var(--t3);}.s-open{color:var(--wrn);}.s-done{color:var(--grn);}
+.s-check{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:22px;}
+.back-btn{display:flex;align-items:center;gap:6px;padding:8px 0;color:var(--t2);font-size:14px;font-weight:600;cursor:pointer;background:none;border:none;font-family:var(--f);margin-bottom:10px;}
+.shdr{background:var(--sur);border:1px solid var(--brd);border-radius:var(--rl);padding:14px;margin-bottom:12px;display:flex;align-items:center;gap:12px;}
+.sh-ic{font-size:28px;}.sh-n{font-size:16px;font-weight:700;}.sh-s{font-size:12px;color:var(--t2);margin-top:2px;}
+.pb-wrap{height:5px;background:var(--s2);border-radius:3px;margin-bottom:10px;}
+.pb{height:100%;border-radius:3px;background:var(--acc);transition:width .4s;}
+.stats-row{display:flex;gap:8px;margin-bottom:10px;}
+.stat-box{flex:1;background:var(--sur);border:1px solid var(--brd);border-radius:var(--r);padding:8px;text-align:center;}
+.sv{font-size:18px;font-weight:700;}.sl2{font-size:10px;color:var(--t2);margin-top:1px;}
+.tip{background:var(--wbg);border:1px solid var(--wbd);border-radius:var(--r);padding:10px 12px;font-size:13px;color:var(--wrn);margin-bottom:12px;}
+.audio-pl{background:var(--s2);border-radius:var(--r);padding:16px;text-align:center;margin-bottom:12px;}
+.play-btn{width:64px;height:64px;border-radius:50%;background:var(--acc);border:none;color:#fff;font-size:28px;cursor:pointer;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;}
+.audio-t{font-size:13px;font-weight:600;color:var(--t2);}.audio-n{font-size:12px;color:var(--t3);margin-top:4px;}
+.script-box{background:var(--sur);border:1px solid var(--brd);border-left:4px solid var(--acc);border-radius:var(--r);padding:14px;margin-bottom:12px;font-size:14px;line-height:1.8;}
+.script-lbl{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--acc);margin-bottom:8px;}
+.q-card{background:var(--sur);border:1px solid var(--brd);border-radius:var(--rl);padding:16px;margin-bottom:10px;}
+.q-meta{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;}
+.q-text{font-size:16px;font-weight:600;line-height:1.45;margin-bottom:8px;}
+textarea.ans{width:100%;padding:12px;border:1.5px solid var(--brd);border-radius:var(--r);font-size:15px;font-family:var(--f);color:var(--tx);background:var(--bg);min-height:60px;resize:none;outline:none;}
+textarea.ans:focus{border-color:var(--acc);}
+.btn-row{display:flex;gap:8px;margin-top:10px;}
+.btn{padding:12px 18px;border:1.5px solid var(--brd);border-radius:var(--r);font-family:var(--f);font-size:14px;font-weight:600;cursor:pointer;background:var(--sur);color:var(--tx);}
+.btn:active{opacity:.8;}.btn-p{background:var(--acc);color:#fff;border-color:transparent;flex:1;}
+.btn-s{color:var(--t2);}
+.nav-after{display:flex;gap:8px;margin-top:10px;}
+.fb{margin-top:10px;padding:12px 14px;border-radius:var(--r);font-size:14px;line-height:1.7;}
+.fb.ok{background:var(--gbg);color:var(--grn);border:1px solid var(--gbd);}
+.fb.bad{background:var(--rbg);color:var(--red);border:1px solid var(--rbd);}
+.fb.close{background:var(--wbg);color:var(--wrn);border:1px solid var(--wbd);}
+.fb-title{font-weight:700;margin-bottom:5px;font-size:15px;}
+.fb-row{display:flex;gap:8px;margin-bottom:4px;align-items:flex-start;}
+.fb-lbl{font-size:12px;font-weight:700;min-width:24px;margin-top:2px;}
+.fb-val{font-size:14px;flex:1;}
+.fb-why{margin-top:7px;padding-top:7px;border-top:1px solid rgba(0,0,0,.08);font-size:13px;}
+.listen-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border:1px solid var(--brd);border-radius:20px;background:var(--sur);font-size:13px;font-family:var(--f);color:var(--t2);cursor:pointer;margin-top:6px;}
+.res-card{background:var(--sur);border:1px solid var(--brd);border-radius:var(--rl);padding:24px;text-align:center;margin-bottom:10px;}
+.res-pct{font-size:60px;font-weight:800;line-height:1;}
+.res-msg{font-size:14px;color:var(--t2);margin:6px 0 16px;line-height:1.5;}
+.res-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px;}
+.res-pass{background:var(--gbg);border:1.5px solid var(--gbd);border-radius:var(--r);padding:14px;margin-bottom:14px;}
+.res-pass h3{font-size:16px;font-weight:700;color:var(--grn);margin-bottom:4px;}
+.res-fail{background:var(--wbg);border:1.5px solid var(--wbd);border-radius:var(--r);padding:14px;margin-bottom:14px;}
+.res-fail h3{font-size:16px;font-weight:700;color:var(--wrn);margin-bottom:4px;}
+.rp{font-size:13px;color:var(--t2);}
+.reading-text{background:var(--sur);border:1px solid var(--brd);border-left:4px solid var(--a2);border-radius:var(--r);padding:14px;margin-bottom:12px;font-size:14px;line-height:1.8;}
+.reading-src{font-size:11px;color:var(--t3);margin-top:8px;font-style:italic;}
+.trans-box{background:#e8f1f8;border-radius:var(--r);padding:12px;margin-bottom:12px;font-size:14px;line-height:1.8;font-style:italic;}
+.trans-lbl{font-size:11px;font-weight:700;text-transform:uppercase;color:#1a5c8a;margin-bottom:6px;}
+textarea.trans-ans{width:100%;padding:12px;border:1.5px solid var(--brd);border-radius:var(--r);font-size:14px;font-family:var(--f);color:var(--tx);background:var(--bg);min-height:100px;resize:none;outline:none;}
+textarea.trans-ans:focus{border-color:var(--a2);}
+.wc{font-size:12px;color:var(--t3);text-align:right;margin-top:4px;}.wc.ok{color:var(--grn);}
+.model-btn{width:100%;padding:12px;border:1px dashed var(--brd);border-radius:var(--r);background:transparent;font-family:var(--f);font-size:13px;color:var(--t2);cursor:pointer;margin-top:8px;font-weight:500;}
+.model-body{margin-top:10px;padding:12px;background:var(--gbg);border-radius:var(--r);border-left:3px solid var(--grn);display:none;}
+.model-body.open{display:block;}
+.model-body h4{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--grn);margin-bottom:6px;}
+.model-body p{font-size:14px;line-height:1.7;}
+.kps{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;}
+.kp{background:var(--gbg);color:var(--grn);font-size:11px;font-weight:600;padding:3px 9px;border-radius:12px;}
+.ex-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;z-index:200;}
+.modal-ov.open{display:flex;}
+.modal-sh{background:var(--sur);border-radius:24px 24px 0 0;padding:28px 24px calc(28px + var(--sbi));width:100%;text-align:center;animation:sup .3s ease;}
+@keyframes sup{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.m-ic{font-size:56px;margin-bottom:12px;}.m-tit{font-size:22px;font-weight:800;margin-bottom:6px;}
+.m-sub{font-size:14px;color:var(--t2);margin-bottom:20px;line-height:1.5;}
+.m-btn{width:100%;padding:15px;border:none;border-radius:var(--r);font-family:var(--f);font-size:16px;font-weight:700;cursor:pointer;margin-bottom:10px;}
+.m-btn.p{background:var(--grn);color:#fff;}.m-btn.s{background:var(--s2);color:var(--tx);}
+.complete-banner{background:linear-gradient(135deg,#c1440e,#8a2f08);color:#fff;border-radius:var(--rl);padding:20px;text-align:center;margin-bottom:12px;}
+.complete-banner h2{font-size:22px;font-weight:800;margin-bottom:8px;}
+.complete-banner p{font-size:14px;opacity:.9;line-height:1.6;}
+.hidden{display:none!important;}
+</style>
+</head>
+<body>
+<div id="splash">
+  <div class="sp-em" id="sp-em">👂</div>
+  <div class="sp-name">Cześć, Izabela!</div>
+  <div class="sp-msg" id="sp-msg">Ładowanie App 3...</div>
+  <button class="sp-btn" onclick="hideSplash()">Zaczynamy! 🚀</button>
+  <div class="sp-sub">App 3 · Słuchanie (Paper 1) · Czytanie (Paper 3) · AQA Foundation 2027</div>
+</div>
+<div id="app">
+  <div class="hdr">
+    <div class="hdr-row">
+      <div><div class="hdr-t">🇵🇱 Polski GCSE · App 3</div><div class="hdr-s">Słuchanie (Paper 1) · Czytanie (Paper 3)</div></div>
+      <div class="hdr-b">AQA F</div>
+    </div>
+  </div>
+  <div class="scroll" id="scroll">
+    <div class="screen active" id="screen-map"><div id="map-content"></div></div>
+    <div class="screen" id="screen-stage">
+      <button class="back-btn" onclick="goBack()">← Powrót do mapy</button>
+      <div id="stage-content"></div>
+    </div>
+  </div>
+  <div class="bnav">
+    <button class="ni active" id="ni-map" onclick="showMap()"><div class="ni-ic">🗺</div>Mapa</button>
+    <button class="ni" id="ni-tips" onclick="openRef('tips')"><div class="ni-ic">💡</div>Wskazówki</button>
+    <button class="ni" id="ni-hist" onclick="openRef('hist')"><div class="ni-ic">📊</div>Wyniki</button>
+  </div>
+</div>
+<div class="modal-ov" id="modal">
+  <div class="modal-sh">
+    <div class="m-ic" id="m-ic">🎉</div>
+    <div class="m-tit" id="m-tit"></div>
+    <div class="m-sub" id="m-sub"></div>
+    <button class="m-btn p" id="m-b1" onclick="mBtn1()"></button>
+    <button class="m-btn s" id="m-b2" onclick="mBtn2()" style="display:none"></button>
+  </div>
+</div>
+
+<script>
+const GR=[
+  {e:"👂",m:"Czas na słuchanie!\nNajpierw przeczytaj pytania,\npotem słuchaj uważnie! 🎧"},
+  {e:"📖",m:"Czas na czytanie!\nCzytaj tekst powoli\ni uważnie! 📚"},
+  {e:"🏁",m:"Ostatnia prosta!\nApp 3 = ostatni krok\nprzed egzaminem! 💪"},
+  {e:"🌟",m:"Słuchanie i czytanie...\nDasz radę Izabelo!\nJesteś prawie gotowa! 🇵🇱"},
+  {e:"🎯",m:"Paper 1 + Paper 3 = 50% egzaminu!\nTo bardzo ważne!\nSkupmy się! 📝"},
+];
+function showSplash(){const g=GR[Math.floor(Math.random()*GR.length)];document.getElementById("sp-em").textContent=g.e;document.getElementById("sp-msg").innerHTML=g.m.replace(/\n/g,"<br>");}
+function hideSplash(){document.getElementById("splash").classList.add("hide");setTimeout(()=>{document.getElementById("splash").style.display="none";},500);}
+showSplash();
+
+const LISTENING=[
+  {title:"Ćwiczenie 1 — Rodzina (Sekcja A)",type:"A",langQ:"EN",langA:"EN",
+   script:"Nazywam się Anna i mam siedemnaście lat. Mieszkam w Warszawie z moją rodziną. Mam mamę, tatę i starszego brata. Mój brat ma dziewiętnaście lat i studiuje na uniwersytecie. Bardzo lubię moją rodzinę — razem spędzamy weekendy i chodzimy na spacery.",
+   qs:[
+     {q:"Where does Anna live?",a:"Warsaw / Warszawa",why:"Mieszkam w Warszawie = I live in Warsaw"},
+     {q:"How many siblings does Anna have?",a:"One (a brother)",why:"mam starszego brata = I have an older brother"},
+     {q:"How old is her brother?",a:"19 / nineteen",why:"ma dziewiętnaście lat = he is nineteen"},
+     {q:"What does her brother do?",a:"He studies at university",why:"studiuje na uniwersytecie = studies at university"},
+     {q:"What do they do together at weekends?",a:"They go for walks / spend time together",why:"razem spędzamy weekendy i chodzimy na spacery"},
+   ]},
+  {title:"Ćwiczenie 2 — Szkoła (Sekcja B)",type:"B",langQ:"PL",langA:"PL",
+   script:"Chodzę do szkoły w Londynie od pięciu lat. Moja szkoła jest bardzo duża — jest tu ponad tysiąc uczniów. Moim ulubionym przedmiotem jest matematyka, bo lubię rozwiązywać trudne zadania. Zaczynam lekcje o ósmej trzydzieści i kończę o szesnastej. Na obiad jem w stołówce szkolnej.",
+   qs:[
+     {q:"Jak długo chodzi do tej szkoły?",a:"Od pięciu lat / 5 lat",why:"od pięciu lat = for five years"},
+     {q:"Ile jest uczniów w szkole?",a:"Ponad tysiąc / ponad 1000",why:"ponad tysiąc uczniów = over a thousand pupils"},
+     {q:"Jaki jest jej ulubiony przedmiot?",a:"Matematyka",why:"moim ulubionym przedmiotem jest matematyka"},
+     {q:"O której kończą się lekcje?",a:"O szesnastej / o 16:00",why:"kończę o szesnastej = I finish at 16:00"},
+     {q:"Gdzie je obiad?",a:"W stołówce szkolnej",why:"jem w stołówce szkolnej = I eat in the school canteen"},
+   ]},
+  {title:"Ćwiczenie 3 — Czas wolny (Sekcja A)",type:"A",langQ:"EN",langA:"EN",
+   script:"W wolnym czasie lubię słuchać muzyki i grać w piłkę nożną z przyjaciółmi. W weekendy chodzę na basen — pływam dwa razy w tygodniu. W zeszłą sobotę byłem w kinie z siostrą — film był fantastyczny! W przyszłości chciałbym zostać muzykiem albo sportowcem.",
+   qs:[
+     {q:"Name TWO hobbies mentioned.",a:"Music / listening to music AND football",why:"słuchać muzyki i grać w piłkę nożną"},
+     {q:"How often does he go swimming?",a:"Twice a week",why:"pływam dwa razy w tygodniu = I swim twice a week"},
+     {q:"What did he do last Saturday?",a:"He went to the cinema with his sister",why:"byłem w kinie z siostrą = I was at the cinema with my sister"},
+     {q:"What did he think of the film?",a:"It was fantastic / great",why:"film był fantastyczny = the film was fantastic"},
+     {q:"What does he want to be in the future?",a:"A musician or a sportsman",why:"chciałbym zostać muzykiem albo sportowcem"},
+   ]},
+  {title:"Ćwiczenie 4 — Środowisko (Sekcja B)",type:"B",langQ:"PL",langA:"PL",
+   script:"Ochrona środowiska jest dla mnie bardzo ważna. Na co dzień segreguję śmieci, jeżdżę rowerem zamiast samochodem i staram się oszczędzać wodę i prąd. Moja rodzina zainstalowała panele słoneczne na dachu naszego domu. Uważam, że każdy człowiek powinien dbać o naszą planetę dla przyszłych pokoleń.",
+   qs:[
+     {q:"Podaj DWIE rzeczy które robi dla środowiska.",a:"Segreguje śmieci; jeździ rowerem",why:"segreguję śmieci, jeżdżę rowerem"},
+     {q:"Co jeszcze stara się oszczędzać?",a:"Wodę i prąd",why:"staram się oszczędzać wodę i prąd"},
+     {q:"Co zainstalowała jej rodzina?",a:"Panele słoneczne (na dachu)",why:"zainstalowała panele słoneczne na dachu"},
+     {q:"Dlaczego warto chronić środowisko?",a:"Dla przyszłych pokoleń",why:"dla przyszłych pokoleń = for future generations"},
+   ]},
+  {title:"Ćwiczenie 5 — Zdrowie (Sekcja A)",type:"A",langQ:"EN",langA:"EN",
+   script:"Staram się żyć zdrowo. Codziennie jem dużo warzyw i owoców i piję dużo wody. Nie lubię fast foodów — wolę gotować w domu. Ćwiczę trzy razy w tygodniu — chodzę na jogę i biegam w parku. Kładę się spać o jedenastej, żeby mieć wystarczająco dużo snu.",
+   qs:[
+     {q:"What does she eat and drink? (Give TWO details)",a:"Lots of vegetables and fruit / lots of water",why:"jem dużo warzyw i owoców i piję dużo wody"},
+     {q:"What does she prefer to cooking fast food?",a:"Cooking at home",why:"wolę gotować w domu = I prefer to cook at home"},
+     {q:"How often does she exercise?",a:"Three times a week",why:"ćwiczę trzy razy w tygodniu"},
+     {q:"Name TWO types of exercise she does.",a:"Yoga AND running",why:"chodzę na jogę i biegam w parku"},
+     {q:"What time does she go to bed?",a:"At 11pm / at eleven",why:"kładę się spać o jedenastej"},
+   ]},
+  {title:"Ćwiczenie 6 — Praca i przyszłość (Sekcja B)",type:"B",langQ:"PL",langA:"PL",
+   script:"Mam na imię Kasia i mam szesnaście lat. Uczę się w liceum i niedługo zdaję egzaminy. Po maturze chciałabym studiować medycynę na Uniwersytecie Warszawskim, bo chcę zostać lekarką. Myślę, że to trudna droga, ale jestem zdeterminowana. Moja mama jest pielęgniarką i ona zainspirowała mnie do wyboru tej kariery.",
+   qs:[
+     {q:"Ile ma lat Kasia?",a:"Szesnaście lat / 16",why:"mam szesnaście lat"},
+     {q:"Co chciałaby studiować?",a:"Medycynę",why:"chciałabym studiować medycynę"},
+     {q:"Gdzie chciałaby studiować?",a:"Na Uniwersytecie Warszawskim",why:"na Uniwersytecie Warszawskim = at Warsaw University"},
+     {q:"Jaki zawód wykonuje jej mama?",a:"Pielęgniarka",why:"moja mama jest pielęgniarką = my mum is a nurse"},
+     {q:"Kto zainspirował Kasię?",a:"Jej mama",why:"ona zainspirowała mnie = she inspired me"},
+   ]},
+];
+
+const READING=[
+  {title:"Tekst 1 — Email od przyjaciółki",type:"A",src:"Email od Kasi z Krakowa",
+   text:"Cześć Aniu!\n\nJak się masz? Piszę do ciebie z Krakowa, gdzie mieszkam od trzech lat z moją rodziną. Mam mamę, tatę i młodszą siostrę Zosię, która ma dziesięć lat.\n\nChodzę do szkoły niedaleko domu. Moim ulubionym przedmiotem jest angielski — chcę w przyszłości pracować za granicą jako tłumaczka. Po lekcjach chodzę na basen albo spotykam się z przyjaciółkami w kawiarni.\n\nW przyszły weekend mamy planowaną wycieczkę do Zakopanego. Nie mogę się doczekać!\n\nPozdrawiam,\nKasia",
+   qs:[
+     {q:"Where does Kasia live?",a:"Kraków",why:"Piszę z Krakowa = I'm writing from Kraków",lang:"EN"},
+     {q:"How old is her sister Zosia?",a:"10 / ten",why:"która ma dziesięć lat = who is ten years old",lang:"EN"},
+     {q:"What is her favourite subject?",a:"English",why:"Moim ulubionym przedmiotem jest angielski",lang:"EN"},
+     {q:"What does she want to do in the future?",a:"Work abroad as a translator",why:"pracować za granicą jako tłumaczka",lang:"EN"},
+     {q:"Give TWO things she does after school.",a:"Swimming / goes to the swimming pool AND meets friends in a café",why:"chodzę na basen ALBO spotykam się z przyjaciółkami w kawiarni",lang:"EN"},
+   ]},
+  {title:"Tekst 2 — Ogłoszenie szkolne",type:"A",src:"Tablica ogłoszeń w szkole",
+   text:"FESTIWAL SPORTOWY\n\nZapraszamy wszystkich uczniów na coroczny Festiwal Sportowy!\n\n📅 Data: sobota, 15 maja\n🕙 Godzina: 10:00 – 16:00\n📍 Miejsce: boisko szkolne i hala sportowa\n\nDyscypliny: piłka nożna, koszykówka, pływanie, tenis, lekkoatletyka i siatkówka.\n\nRejestracja: w sekretariacie do piątku 13 maja.\n\nWstęp wolny dla uczniów i ich rodzin!\nNagrody dla zwycięzców w każdej kategorii.\n\nZapraszamy!",
+   qs:[
+     {q:"On what day is the sports festival?",a:"Saturday",why:"sobota = Saturday",lang:"EN"},
+     {q:"What time does the festival end?",a:"16:00 / 4pm",why:"Godzina: 10:00 – 16:00",lang:"EN"},
+     {q:"Name TWO sports available.",a:"Any two: football, basketball, swimming, tennis, athletics, volleyball",why:"piłka nożna, koszykówka, pływanie, tenis, lekkoatletyka, siatkówka",lang:"EN"},
+     {q:"Where do you register?",a:"At the school office / secretary's office",why:"w sekretariacie = at the school office",lang:"EN"},
+     {q:"How much does it cost to enter?",a:"It's free / nothing",why:"Wstęp wolny = free entry",lang:"EN"},
+   ]},
+  {title:"Tekst 3 — Blog szkolny (Sekcja B)",type:"B",src:"Blog uczniowski",
+   text:"Mam na imię Tomek i mam siedemnaście lat. Mieszkam w Gdańsku z rodzicami i starszą siostrą.\n\nUczę się w liceum i za rok zdaję maturę. Bardzo lubię historię i geografię — chciałbym studiować historię na Uniwersytecie Warszawskim.\n\nW wolnym czasie gram w piłkę nożną z przyjaciółmi i słucham muzyki rockowej. W zeszłym roku byłem na koncercie mojego ulubionego zespołu — to było niezapomniane przeżycie!\n\nW przyszłości chciałbym pracować jako dziennikarz albo historyk.",
+   qs:[
+     {q:"Ile ma lat Tomek?",a:"Siedemnaście lat / 17",why:"mam siedemnaście lat",lang:"PL"},
+     {q:"W jakim mieście mieszka?",a:"W Gdańsku",why:"Mieszkam w Gdańsku = I live in Gdańsk",lang:"PL"},
+     {q:"Co chce studiować?",a:"Historię",why:"chciałbym studiować historię",lang:"PL"},
+     {q:"Podaj DWA hobby Tomka.",a:"Piłka nożna i muzyka rockowa",why:"gram w piłkę nożną i słucham muzyki rockowej",lang:"PL"},
+     {q:"Jaki zawód chce wykonywać?",a:"Dziennikarz albo historyk",why:"chciałbym pracować jako dziennikarz albo historyk",lang:"PL"},
+   ]},
+  {title:"Tekst 4 — Tłumaczenie PL→EN (Sekcja C)",type:"C",src:"Zadanie tłumaczeniowe Paper 3",
+   text:"Moja szkoła jest duża i nowoczesna. Mam wielu przyjaciół i lubię tu chodzić. Moim ulubionym przedmiotem jest biologia, ponieważ chcę zostać lekarką. Po lekcjach chodzę na basen albo spotykam się z przyjaciółkami. W przyszłości chcę studiować medycynę w Londynie.",
+   translation:"My school is large and modern. I have many friends and I like coming here. My favourite subject is biology because I want to become a doctor. After lessons I go swimming or meet my friends. In the future I want to study medicine in London.",
+   hints:["biologia = biology","ponieważ = because","lekarką = doctor (female form → 'a doctor')","po lekcjach = after lessons","studiować = to study"],
+   qs:[{q:"Przetłumacz cały tekst na angielski.",a:"My school is large and modern. I have many friends and I like coming here. My favourite subject is biology because I want to become a doctor. After lessons I go swimming or meet my friends. In the future I want to study medicine in London.",why:"Sprawdź: biologia=biology, ponieważ=because, lekarką=a doctor, po lekcjach=after lessons",lang:"EN"}]},
+];
+
+const STAGES=[
+  {id:"S7",icon:"👂",name:"Etap 7: Słuchanie — Paper 1",desc:"Sekcja A (odpowiedzi po angielsku) i Sekcja B (po polsku)",req:70,type:"listening",tip:"Wymagane 70% aby odblokować Etap 8 — Czytanie!"},
+  {id:"S8",icon:"📖",name:"Etap 8: Czytanie — Paper 3",desc:"Sekcja A, B (odpowiedzi) i C (tłumaczenie PL→EN)",req:70,type:"reading",tip:"Wymagane 70% aby ukończyć wszystkie 3 aplikacje!"},
+];
+
+let aS=null,aT=null;
+let lIdx=0,lQIdx=0,lAns=false,lOk=0,lBad=0;
+let rIdx=0,rQIdx=0,rAns=false,rOk=0,rBad=0;
+let _mb1=null,_mb2=null;
+
+function getProg(){try{return JSON.parse(localStorage.getItem("iz_a3")||"{}")}catch(e){return{}}}
+function setProg(id,v){const p=getProg();p[id]=Math.max(v,p[id]||0);localStorage.setItem("iz_a3",JSON.stringify(p));}
+function getBest(id){return getProg()[id]||0;}
+function isPassed(id){const s=STAGES.find(x=>x.id===id);if(!s)return false;return getBest(id)>=s.req;}
+function isUnlocked(i){if(i===0)return true;return isPassed(STAGES[i-1].id);}
+function saveH(e){try{const h=JSON.parse(localStorage.getItem("iz_a3h")||"[]");h.unshift({...e,date:new Date().toLocaleDateString("pl-PL"),time:new Date().toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"})});if(h.length>40)h.pop();localStorage.setItem("iz_a3h",JSON.stringify(h));}catch(e){}}
+function getH(){try{return JSON.parse(localStorage.getItem("iz_a3h")||"[]")}catch(e){return[]}}
+
+function showMap(){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById("screen-map").classList.add("active");
+  ["map","tips","hist"].forEach(x=>document.getElementById("ni-"+x).classList.remove("active"));
+  document.getElementById("ni-map").classList.add("active");
+  document.getElementById("scroll").scrollTop=0;
+  renderMap();
+}
+function goBack(){showMap();}
+function openRef(tp){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById("screen-stage").classList.add("active");
+  ["map","tips","hist"].forEach(x=>document.getElementById("ni-"+x).classList.remove("active"));
+  document.getElementById("ni-"+tp).classList.add("active");
+  document.getElementById("scroll").scrollTop=0;
+  if(tp==="tips")renderTips();else renderHistRef();
+}
+
+function renderMap(){
+  const done=STAGES.filter((_,i)=>isPassed(STAGES[i].id)).length;
+  const pct=Math.round((done/STAGES.length)*100);
+  const allDone=done===STAGES.length;
+  let html=`<div class="welcome">
+    <div class="wc-top"><div class="wc-av">🇵🇱</div><div><div class="wc-n">Izabela</div><div class="wc-s">AQA GCSE Polish · Foundation · App 3 z 3</div></div></div>
+    <div class="wc-info">👂 Paper 1: Słuchanie — 35 min · 25% GCSE<br>📖 Paper 3: Czytanie — 45 min · 25% GCSE<br>💡 Sekcja A: odpowiedzi po angielsku<br>💡 Sekcja B: odpowiedzi po polsku · Sekcja C: tłumaczenie PL→EN</div>
+  </div>
+  <div class="prog-row">
+    <div class="prog-box"><div class="pv">${done}/${STAGES.length}</div><div class="pl">etapów ukończonych</div></div>
+    <div class="prog-box"><div class="pv">${getBest("S7")||"—"}${getBest("S7")?"%":""}</div><div class="pl">słuchanie</div></div>
+  </div>
+  <div class="ob-wrap"><div class="ob" style="width:${pct}%"></div></div>
+  <div class="ob-lbl">${pct}% postępu App 3</div>
+  ${allDone?`<div class="complete-banner"><h2>🎉 WSZYSTKIE 3 APLIKACJE UKOŃCZONE!</h2><p>Izabelo, jesteś gotowa na egzamin GCSE Polish 2027!<br>Słownictwo ✅ · Pisownia ✅ · Gramatyka ✅<br>Quiz ✅ · Pisanie ✅ · Mówienie ✅<br>Słuchanie ✅ · Czytanie ✅<br><br>Powodzenia! 🌟🇵🇱</p></div>`:""}
+  <p class="sec-t">2 etapy — ukończ kolejno</p>`;
+  STAGES.forEach((s,i)=>{
+    const u=isUnlocked(i),p=isPassed(s.id),cur=u&&!p;
+    html+=`<div class="stage-card ${!u?"locked":p?"done":cur?"current":""}" onclick="${u?"openStage("+i+")":""}">
+      <div class="sr">
+        <div class="sic ${!u?"ic-l":p?"ic-d":"ic-o"}">${!u?"🔒":s.icon}</div>
+        <div class="si">
+          <div class="sn">${s.name}</div>
+          <div class="sd">${s.desc}</div>
+          <div class="ss ${!u?"s-lock":p?"s-done":"s-open"}">${!u?"🔒 Zablokowane":p?`✅ Zaliczone! Wynik: ${getBest(s.id)}%`:s.tip}</div>
+        </div>
+        ${p?`<div style="font-size:15px;font-weight:700;color:var(--grn);margin-left:8px">${getBest(s.id)}%</div>`:""}
+      </div>
+      ${p?`<div class="s-check">✅</div>`:""}
+    </div>`;
+  });
+  document.getElementById("map-content").innerHTML=html;
+}
+
+function openStage(i){
+  const s=STAGES[i];aS=s.id;aT=s.type;
+  document.querySelectorAll(".screen").forEach(sc=>sc.classList.remove("active"));
+  document.getElementById("screen-stage").classList.add("active");
+  document.getElementById("scroll").scrollTop=0;
+  const hdr=`<div class="shdr"><div class="sh-ic">${s.icon}</div><div><div class="sh-n">${s.name}</div><div class="sh-s">${s.desc}</div></div></div>`;
+  let body="";
+  if(s.type==="listening"){lIdx=0;lQIdx=0;lAns=false;lOk=0;lBad=0;body=bldL();}
+  else if(s.type==="reading"){rIdx=0;rQIdx=0;rAns=false;rOk=0;rBad=0;body=bldR();}
+  document.getElementById("stage-content").innerHTML=hdr+body;
+  if(s.type==="listening")rndrL();
+  else if(s.type==="reading")rndrR();
+}
+
+// ── LISTENING ──
+function bldL(){
+  return `<div class="tip">👂 Paper 1: Słuchanie = 25% egzaminu!<br><strong>Sekcja A</strong>: pytania i odpowiedzi po angielsku<br><strong>Sekcja B</strong>: pytania i odpowiedzi po polsku<br>Naciśnij ▶ żeby posłuchać nagrania!</div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="sv" id="lq">—</div><div class="sl2">ćwiczenie</div></div>
+    <div class="stat-box"><div class="sv" style="color:var(--grn)" id="lok">0</div><div class="sl2">✓ dobrze</div></div>
+    <div class="stat-box"><div class="sv" style="color:var(--red)" id="lbad">0</div><div class="sl2">✗ błąd</div></div>
+    <div class="stat-box"><div class="sv" id="lpct">—</div><div class="sl2">wynik</div></div>
+  </div>
+  <div id="l-area"></div>
+  <div id="l-res" class="hidden"></div>`;
+}
+
+function rndrL(){
+  if(lIdx>=LISTENING.length){showLres();return;}
+  const ex=LISTENING[lIdx];
+  if(lQIdx>=ex.qs.length){lIdx++;lQIdx=0;lAns=false;rndrL();return;}
+  lAns=false;
+  updL();
+  const q=ex.qs[lQIdx];
+  const isEN=ex.langA==="EN";
+  document.getElementById("l-area").innerHTML=`
+  <div class="audio-pl">
+    <button class="play-btn" onclick="spk('${esc(ex.script)}')">▶</button>
+    <div class="audio-t">${ex.title}</div>
+    <div class="audio-n">Sekcja ${ex.type} · Ćwiczenie ${lIdx+1}/${LISTENING.length} · Pytanie ${lQIdx+1}/${ex.qs.length}</div>
+  </div>
+  <div class="script-box">
+    <div class="script-lbl">📝 Tekst nagrania (czytaj gdy słuchasz)</div>
+    ${ex.script.replace(/\n/g,"<br>")}
+  </div>
+  <div class="q-card">
+    <div class="q-meta">
+      <span class="badge ${ex.type==="A"?"bacc":"bt"}">Sekcja ${ex.type}</span>
+      <span class="badge bt">${isEN?"Odpowiedź po angielsku":"Odpowiedź po polsku"}</span>
+    </div>
+    <div class="q-text">❓ ${q.q}</div>
+    <textarea class="ans" id="l-inp" placeholder="${isEN?"Write your answer in English...":"Wpisz odpowiedź po polsku..."}" rows="2"
+      onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();chkL();}"></textarea>
+    <div class="btn-row">
+      <button class="btn btn-p" onclick="chkL()">Sprawdź ✓</button>
+      <button class="btn btn-s" onclick="skipL()">Pomiń</button>
+    </div>
+    <div id="l-fb"></div>
+  </div>
+  <div class="nav-after" id="l-nav" style="display:none">
+    <button class="btn btn-p" onclick="nxtL()">Następne pytanie →</button>
+  </div>`;
+  setTimeout(()=>document.getElementById("l-inp")?.focus(),80);
+}
+
+function chkL(){
+  if(lAns)return;
+  const inp=document.getElementById("l-inp");
+  if(!inp||!inp.value.trim())return;
+  lAns=true;inp.disabled=true;
+  const ex=LISTENING[lIdx],q=ex.qs[lQIdx],user=inp.value.trim();
+  const isOk=nrm(user)===nrm(q.a)||nrm(q.a).includes(nrm(user))||nrm(user).includes(nrm(q.a).split("/")[0].trim());
+  const isClose=!isOk&&lev(nrm(user),nrm(q.a))<=3;
+  if(isOk)lOk++;else lBad++;
+  const fb=document.getElementById("l-fb");
+  if(isOk)fb.innerHTML=`<div class="fb ok"><div class="fb-title">✓ Dobrze!</div><div class="fb-why">💡 ${q.why}</div></div>`;
+  else if(isClose)fb.innerHTML=`<div class="fb close"><div class="fb-title">⚠️ Prawie!</div><div class="fb-row"><span class="fb-lbl">❌</span><span class="fb-val">Twoja: <em>${user}</em></span></div><div class="fb-row"><span class="fb-lbl">✅</span><span class="fb-val">Poprawna: <strong>${q.a}</strong></span></div><div class="fb-why">💡 ${q.why}</div></div>`;
+  else fb.innerHTML=`<div class="fb bad"><div class="fb-title">✗ Błąd!</div><div class="fb-row"><span class="fb-lbl">❌</span><span class="fb-val">Twoja: <em>${user}</em></span></div><div class="fb-row"><span class="fb-lbl">✅</span><span class="fb-val">Poprawna: <strong>${q.a}</strong></span></div><div class="fb-why">💡 ${q.why}</div></div>`;
+  document.getElementById("l-nav").style.display="flex";updL();
+}
+function skipL(){
+  if(lAns)return;lAns=true;lBad++;
+  const ex=LISTENING[lIdx],q=ex.qs[lQIdx];
+  const inp=document.getElementById("l-inp");if(inp)inp.disabled=true;
+  document.getElementById("l-fb").innerHTML=`<div class="fb close"><div class="fb-title">→ Pominięto</div><div class="fb-row"><span class="fb-lbl">✅</span><span class="fb-val">Poprawna: <strong>${q.a}</strong></span></div><div class="fb-why">💡 ${q.why}</div></div>`;
+  document.getElementById("l-nav").style.display="flex";updL();
+}
+function nxtL(){lQIdx++;lAns=false;rndrL();}
+function updL(){
+  const tot=lOk+lBad;
+  const q=document.getElementById("lq"),ok=document.getElementById("lok"),bad=document.getElementById("lbad"),pct=document.getElementById("lpct");
+  let totalQ=LISTENING.reduce((s,e)=>s+e.qs.length,0);
+  let doneQ=LISTENING.slice(0,lIdx).reduce((s,e)=>s+e.qs.length,0)+lQIdx;
+  if(q)q.textContent=`${doneQ+1}/${totalQ}`;
+  if(ok)ok.textContent=lOk;if(bad)bad.textContent=lBad;
+  if(pct)pct.textContent=tot>0?Math.round((lOk/tot)*100)+"%":"—";
+}
+function showLres(){
+  document.getElementById("l-area").classList.add("hidden");
+  document.getElementById("l-res").classList.remove("hidden");
+  const tot=lOk+lBad,pct=tot>0?Math.round((lOk/tot)*100):0;
+  setProg(aS,pct);saveH({stage:"Etap 7 Słuchanie",pct});
+  const pass=pct>=70;
+  document.getElementById("l-res").innerHTML=`<div class="res-card">
+    <div class="res-pct" style="color:${pass?"var(--grn)":"var(--wrn)"}">${pct}%</div>
+    <div class="res-msg">${pass?"Paper 1 zaliczony! 🎉":"Powtórz i spróbuj ponownie."}</div>
+    <div class="res-grid">
+      <div class="stat-box"><div class="sv" style="color:var(--grn)">${lOk}</div><div class="sl2">poprawne</div></div>
+      <div class="stat-box"><div class="sv" style="color:var(--red)">${lBad}</div><div class="sl2">błędy</div></div>
+      <div class="stat-box"><div class="sv">${pass?"✅":"❌"}</div><div class="sl2">${pass?"zaliczone":"spróbuj"}</div></div>
+    </div>
+    ${pass?`<div class="res-pass"><h3>Etap 7 zaliczony! ✅</h3><p class="rp">Czytanie (Etap 8) jest teraz odblokowane!</p></div>`:`<div class="res-fail"><h3>Potrzebujesz jeszcze ${70-pct}%</h3><p class="rp">Słuchaj uważnie i czytaj pytania przed odsłuchaniem!</p></div>`}
+    <div style="display:flex;flex-direction:column;gap:8px">
+      ${pass?`<button class="btn btn-p" onclick="openStage(1)">Przejdź do Etapu 8 →</button>`:""}
+      <button class="btn" onclick="lIdx=0;lQIdx=0;lAns=false;lOk=0;lBad=0;document.getElementById('l-res').classList.add('hidden');document.getElementById('l-area').classList.remove('hidden');rndrL()">Spróbuj ponownie</button>
+      <button class="btn btn-s" onclick="goBack()">← Wróć do mapy</button>
+    </div>
+  </div>`;
+}
+
+// ── READING ──
+function bldR(){
+  return `<div class="tip">📖 Paper 3: Czytanie = 25% egzaminu!<br><strong>A</strong>: odpowiedzi po angielsku · <strong>B</strong>: po polsku · <strong>C</strong>: tłumaczenie PL→EN</div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="sv" id="rq">—</div><div class="sl2">pytanie</div></div>
+    <div class="stat-box"><div class="sv" style="color:var(--grn)" id="rok">0</div><div class="sl2">✓ dobrze</div></div>
+    <div class="stat-box"><div class="sv" style="color:var(--red)" id="rbad">0</div><div class="sl2">✗ błąd</div></div>
+    <div class="stat-box"><div class="sv" id="rpct">—</div><div class="sl2">wynik</div></div>
+  </div>
+  <div id="r-area"></div>
+  <div id="r-res" class="hidden"></div>`;
+}
+
+function rndrR(){
+  if(rIdx>=READING.length){showRres();return;}
+  const ex=READING[rIdx];
+  if(rQIdx>=ex.qs.length){rIdx++;rQIdx=0;rAns=false;rndrR();return;}
+  rAns=false;
+  updR();
+  const q=ex.qs[rQIdx];
+  const isC=ex.type==="C";
+  let inputHtml="";
+  if(isC){
+    inputHtml=`<div class="trans-box"><div class="trans-lbl">📝 Tekst do przetłumaczenia</div>${ex.text.replace(/\n/g,"<br>")}</div>
+    <div class="tip" style="margin-bottom:8px">💡 Wskazówki: ${ex.hints.join(" · ")}</div>
+    <textarea class="trans-ans" id="r-inp" placeholder="Write your English translation here..." oninput="updTC(this)"></textarea>
+    <div class="wc" id="trans-wc">0 słów</div>
+    <div class="btn-row"><button class="btn btn-p" onclick="chkR()">Sprawdź ✓</button><button class="btn btn-s" onclick="skipR()">Pokaż odpowiedź</button></div>`;
+  } else {
+    inputHtml=`<textarea class="ans" id="r-inp" placeholder="${q.lang==="PL"?"Wpisz odpowiedź po polsku...":"Write your answer in English..."}" rows="2"
+      onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();chkR();}"></textarea>
+    <div class="btn-row"><button class="btn btn-p" onclick="chkR()">Sprawdź ✓</button><button class="btn btn-s" onclick="skipR()">Pomiń</button></div>`;
+  }
+  document.getElementById("r-area").innerHTML=`
+  <div class="reading-text">
+    ${ex.text.replace(/\n/g,"<br>")}
+    <div class="reading-src">Źródło: ${ex.src}</div>
+  </div>
+  <div class="q-card">
+    <div class="q-meta">
+      <span class="badge ${ex.type==="A"?"bacc":ex.type==="C"?"bt":"bt"}">Sekcja ${ex.type}</span>
+      <span class="badge bt">${q.lang==="PL"?"Odpowiedź po polsku":"Answer in English"}</span>
+      <span class="badge bt">Pytanie ${rQIdx+1}/${ex.qs.length}</span>
+    </div>
+    <div class="q-text">${!isC?"❓ "+q.q:""}</div>
+    ${inputHtml}
+    <div id="r-fb"></div>
+  </div>
+  <div class="nav-after" id="r-nav" style="display:none">
+    <button class="btn btn-p" onclick="nxtR()">Następne →</button>
+  </div>`;
+  setTimeout(()=>document.getElementById("r-inp")?.focus(),80);
+}
+function updTC(ta){const w=ta.value.trim()?ta.value.trim().split(/\s+/).length:0;const el=document.getElementById("trans-wc");if(el){el.textContent=`${w} słów`;el.className="wc"+(w>=35?" ok":"");}}
+function chkR(){
+  if(rAns)return;
+  const inp=document.getElementById("r-inp");
+  if(!inp||!inp.value.trim())return;
+  rAns=true;inp.disabled=true;
+  const ex=READING[rIdx],q=ex.qs[rQIdx],user=inp.value.trim();
+  const isC=ex.type==="C";
+  let isOk=false,isClose=false;
+  if(isC){
+    const words=user.trim().split(/\s+/).length;
+    isOk=words>=30;isClose=words>=20&&words<30;
+  } else {
+    isOk=nrm(user)===nrm(q.a)||nrm(q.a).includes(nrm(user))||nrm(user).includes(nrm(q.a).split("/")[0].trim());
+    isClose=!isOk&&lev(nrm(user),nrm(q.a))<=4;
+  }
+  if(isOk)rOk++;else rBad++;
+  const fb=document.getElementById("r-fb");
+  if(isC){
+    if(isOk)fb.innerHTML=`<div class="fb ok"><div class="fb-title">✓ Świetne tłumaczenie!</div>
+      <div class="fb-why">💡 Porównaj ze wzorcem:</div>
+      <div style="margin-top:8px;font-size:13px;font-style:italic">${q.a}</div></div>`;
+    else fb.innerHTML=`<div class="fb ${isClose?"close":"bad"}"><div class="fb-title">${isClose?"⚠️ Prawie! Napisz więcej.":"✗ Za krótkie tłumaczenie!"}</div>
+      <div class="fb-why">Potrzebujesz minimum 35 słów. Wzorcowe tłumaczenie:</div>
+      <div style="margin-top:8px;font-size:13px;font-style:italic">${q.a}</div></div>`;
+  } else {
+    if(isOk)fb.innerHTML=`<div class="fb ok"><div class="fb-title">✓ Dobrze!</div><div class="fb-why">💡 ${q.why}</div></div>`;
+    else if(isClose)fb.innerHTML=`<div class="fb close"><div class="fb-title">⚠️ Prawie!</div><div class="fb-row"><span class="fb-lbl">❌</span><span class="fb-val">Twoja: <em>${user}</em></span></div><div class="fb-row"><span class="fb-lbl">✅</span><span class="fb-val">Poprawna: <strong>${q.a}</strong></span></div><div class="fb-why">💡 ${q.why}</div></div>`;
+    else fb.innerHTML=`<div class="fb bad"><div class="fb-title">✗ Błąd!</div><div class="fb-row"><span class="fb-lbl">❌</span><span class="fb-val">Twoja: <em>${user}</em></span></div><div class="fb-row"><span class="fb-lbl">✅</span><span class="fb-val">Poprawna: <strong>${q.a}</strong></span></div><div class="fb-why">💡 ${q.why}</div></div>`;
+  }
+  document.getElementById("r-nav").style.display="flex";updR();
+}
+function skipR(){
+  if(rAns)return;rAns=true;rBad++;
+  const ex=READING[rIdx],q=ex.qs[rQIdx];
+  const inp=document.getElementById("r-inp");if(inp)inp.disabled=true;
+  document.getElementById("r-fb").innerHTML=`<div class="fb close"><div class="fb-title">→ Pominięto</div><div class="fb-row"><span class="fb-lbl">✅</span><span class="fb-val">Poprawna: <strong>${q.a}</strong></span></div>${q.why?`<div class="fb-why">💡 ${q.why}</div>`:""}</div>`;
+  document.getElementById("r-nav").style.display="flex";updR();
+}
+function nxtR(){rQIdx++;rAns=false;rndrR();}
+function updR(){
+  const tot=rOk+rBad;
+  const q=document.getElementById("rq"),ok=document.getElementById("rok"),bad=document.getElementById("rbad"),pct=document.getElementById("rpct");
+  let totalQ=READING.reduce((s,e)=>s+e.qs.length,0);
+  let doneQ=READING.slice(0,rIdx).reduce((s,e)=>s+e.qs.length,0)+rQIdx;
+  if(q)q.textContent=`${doneQ+1}/${totalQ}`;
+  if(ok)ok.textContent=rOk;if(bad)bad.textContent=rBad;
+  if(pct)pct.textContent=tot>0?Math.round((rOk/tot)*100)+"%":"—";
+}
+function showRres(){
+  document.getElementById("r-area").classList.add("hidden");
+  document.getElementById("r-res").classList.remove("hidden");
+  const tot=rOk+rBad,pct=tot>0?Math.round((rOk/tot)*100):0;
+  setProg(aS,pct);saveH({stage:"Etap 8 Czytanie",pct});
+  const pass=pct>=70;
+  const allDone=isPassed("S7")&&pass;
+  document.getElementById("r-res").innerHTML=`<div class="res-card">
+    <div class="res-pct" style="color:${pass?"var(--grn)":"var(--wrn)"}">${pct}%</div>
+    <div class="res-msg">${pass?"Paper 3 zaliczony! 🎉":"Przeczytaj teksty uważnie i spróbuj ponownie."}</div>
+    <div class="res-grid">
+      <div class="stat-box"><div class="sv" style="color:var(--grn)">${rOk}</div><div class="sl2">poprawne</div></div>
+      <div class="stat-box"><div class="sv" style="color:var(--red)">${rBad}</div><div class="sl2">błędy</div></div>
+      <div class="stat-box"><div class="sv">${pass?"✅":"❌"}</div><div class="sl2">${pass?"zaliczone":"spróbuj"}</div></div>
+    </div>
+    ${allDone?`<div class="res-pass"><h3>🎉🎉 WSZYSTKIE 3 APLIKACJE UKOŃCZONE!</h3><p class="rp">Izabelo, przeszłaś przez WSZYSTKIE 8 etapów!<br>Jesteś gotowa na egzamin GCSE Polish 2027!<br>Powodzenia! 🌟🇵🇱</p></div>`:pass?`<div class="res-pass"><h3>Etap 8 zaliczony! ✅</h3><p class="rp">App 3 ukończona! Wszystkie aplikacje zaliczone!</p></div>`:`<div class="res-fail"><h3>Potrzebujesz jeszcze ${70-pct}%</h3><p class="rp">Czytaj teksty powoli i uważnie — odpowiedź jest zawsze w tekście!</p></div>`}
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="btn btn-s" onclick="goBack()">← Wróć do mapy</button>
+      <button class="btn" onclick="rIdx=0;rQIdx=0;rAns=false;rOk=0;rBad=0;document.getElementById('r-res').classList.add('hidden');document.getElementById('r-area').classList.remove('hidden');rndrR()">Spróbuj ponownie</button>
+    </div>
+  </div>`;
+}
+
+// ── TIPS ──
+function renderTips(){
+  document.getElementById("stage-content").innerHTML=`<button class="back-btn" onclick="showMap()">← Powrót</button>
+  <p class="sec-t">💡 Wskazówki — Słuchanie i Czytanie</p>
+  <div class="q-card">
+    <div class="q-meta"><span class="badge bacc">👂 Paper 1: Słuchanie</span></div>
+    <ul style="padding-left:16px;font-size:14px;line-height:1.9">
+      <li><strong>Przed odsłuchaniem:</strong> przeczytaj pytania!</li>
+      <li><strong>Sekcja A:</strong> pytania i odpowiedzi po angielsku</li>
+      <li><strong>Sekcja B:</strong> pytania i odpowiedzi po polsku</li>
+      <li>Słuchasz nagrania <strong>DWA razy</strong> na egzaminie</li>
+      <li>Odpowiedzi są często w tej samej kolejności co nagranie</li>
+      <li>Nie musisz pisać pełnych zdań — słowa kluczowe wystarczą</li>
+      <li>Uważaj na liczby, daty i godziny!</li>
+    </ul>
+  </div>
+  <div class="q-card">
+    <div class="q-meta"><span class="badge bacc">📖 Paper 3: Czytanie</span></div>
+    <ul style="padding-left:16px;font-size:14px;line-height:1.9">
+      <li><strong>Sekcja A:</strong> pytania i odpowiedzi po angielsku</li>
+      <li><strong>Sekcja B:</strong> pytania i odpowiedzi po polsku</li>
+      <li><strong>Sekcja C:</strong> tłumaczenie PL→EN (min. 35 słów)</li>
+      <li>Odpowiedź ZAWSZE jest w tekście — szukaj!</li>
+      <li>Podkreślaj kluczowe słowa w pytaniu</li>
+      <li>W tłumaczeniu: dokładność ważniejsza niż styl</li>
+      <li>Sprawdź: wszystkie słowa przetłumaczone?</li>
+    </ul>
+  </div>
+  <div class="q-card">
+    <div class="q-meta"><span class="badge bt">🇵🇱 Kluczowe słowa</span></div>
+    <div class="kps" style="margin-top:4px">
+      <span class="kp">ponieważ = because</span><span class="kp">jednak = however</span>
+      <span class="kp">chociaż = although</span><span class="kp">dlatego = therefore</span>
+      <span class="kp">na przykład = for example</span><span class="kp">moim zdaniem = in my opinion</span>
+      <span class="kp">w przyszłości = in the future</span><span class="kp">za granicą = abroad</span>
+      <span class="kp">codziennie = every day</span><span class="kp">zazwyczaj = usually</span>
+      <span class="kp">nigdy = never</span><span class="kp">zawsze = always</span>
+    </div>
+  </div>`;
+}
+
+// ── HIST ──
+function renderHistRef(){
+  const h=getH();
+  document.getElementById("stage-content").innerHTML=`<button class="back-btn" onclick="showMap()">← Powrót</button>
+  <p class="sec-t">📊 Historia wyników — App 3</p>
+  ${!h.length?`<div style="background:var(--sur);border:1px solid var(--brd);border-radius:var(--rl);padding:24px;text-align:center;color:var(--t2)">Brak wyników.<br>Zacznij od Etapu 7! 🚀</div>`:h.slice(0,30).map(s=>{const pc=s.pct,sc=pc>=70?"var(--grn)":pc>=50?"var(--wrn)":"var(--red)";return`<div style="background:var(--sur);border:1px solid var(--brd);border-radius:var(--r);padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between"><div><div style="font-weight:600;font-size:14px">${s.stage}</div><div style="font-size:12px;color:var(--t2)">${s.date} · ${s.time}</div></div><div style="font-size:22px;font-weight:700;color:${sc}">${pc}%</div></div>`;}).join("")}
+  ${h.length?`<button style="width:100%;margin-top:4px;padding:12px;border:1px solid var(--rbd);border-radius:var(--r);background:transparent;color:var(--red);font-family:var(--f);font-size:13px;font-weight:600;cursor:pointer" onclick="if(confirm('Usunąć historię?')){localStorage.removeItem('iz_a3h');renderHistRef();}">Wyczyść historię</button>`:""}`;
+}
+
+// ── MODAL ──
+function showModal(ic,ti,su,b1,b2,c1,c2){document.getElementById("m-ic").textContent=ic;document.getElementById("m-tit").textContent=ti;document.getElementById("m-sub").textContent=su;const e1=document.getElementById("m-b1"),e2=document.getElementById("m-b2");e1.textContent=b1;e1.style.display="block";if(b2){e2.textContent=b2;e2.style.display="block";}else e2.style.display="none";_mb1=c1;_mb2=c2;document.getElementById("modal").classList.add("open");}
+function closeModal(){document.getElementById("modal").classList.remove("open");}
+function mBtn1(){if(_mb1)_mb1();}function mBtn2(){if(_mb2)_mb2();}
+
+// ── UTILS ──
+function nrm(s){return(s||"").trim().toLowerCase().replace(/[.!?,;:]/g,"");}
+function esc(s){return(s||"").replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/"/g,"&quot;");}
+function lev(a,b){const m=a.length,n=b.length,dp=Array.from({length:m+1},(_,i)=>[i]);for(let j=0;j<=n;j++)dp[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)dp[i][j]=a[i-1]===b[j-1]?dp[i-1][j-1]:1+Math.min(dp[i-1][j],dp[i][j-1],dp[i-1][j-1]);return dp[m][n];}
+function spk(text){if(!text||!window.speechSynthesis)return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="pl-PL";u.rate=0.82;const voices=window.speechSynthesis.getVoices();const v=voices.find(v=>v.lang.startsWith("pl"));if(v)u.voice=v;window.speechSynthesis.speak(u);}
+
+renderMap();
+if(window.speechSynthesis){window.speechSynthesis.getVoices();window.speechSynthesis.onvoiceschanged=()=>{};}
+</script>
+</body>
+</html>
